@@ -4,13 +4,14 @@
 
 Cardinal is a modern, declarative, and type-safe CLI framework for Dart. It focuses on providing a clean developer experience by treating commands as first-class citizens and minimizing boilerplate code.
 
-Unlike traditional argument parsers that require manual setup for every flag and positional argument, Cardinal allows you to define your CLI structure declaratively. It handles the complexity of parsing, valiWdation, and help generation, letting you focus on the logic of your commands.
+Unlike traditional argument parsers that require manual setup for every flag and positional argument, Cardinal allows you to define your CLI structure declaratively. It handles the complexity of parsing, validation, and help generation, letting you focus on the logic of your commands.
 
 ## Key Features
 
 - **Declarative Command System**: Define commands and subcommands with a simple and expressive API.
 - **Type-Safe Arguments**: Support for string, integer, and double positional arguments with automatic validation.
 - **Flexible Options**: Define flags and valued options with support for abbreviations and aliases.
+- **Signal Handling**: Gracefully handle OS signals like SIGINT and SIGTERM with a dedicated interrupt handler.
 - **Rich Execution Context**: Access parsed data through a powerful and easy-to-use context object.
 - **Zero Boilerplate**: Designed to keep your code clean and manageable even as your CLI grows.
 
@@ -146,6 +147,51 @@ final app = CardinalApp(
 );
 ```
 
+### Signal Handling
+
+Cardinal provides a built-in mechanism to catch and handle OS signals like `SIGINT` (Ctrl+C) and `SIGTERM`. This is useful for performing cleanup tasks before the application exits.
+
+To use this feature, extend the `InterruptHandler` class and pass an instance to `CardinalApp`.
+
+```dart
+import 'dart:io';
+import 'package:cardinal/cardinal.dart';
+
+class MyHandler extends InterruptHandler {
+  @override
+  void onSigInt() {
+    print('\nProcess interrupted by user. Cleaning up...');
+    // Perform cleanup logic here
+    exit(0);
+  }
+
+  @override
+  void onSigTerm() {
+    print('Termination signal received.');
+    exit(0);
+  }
+}
+
+void main(List<String> args) {
+  final app = CardinalApp(
+    name: 'mycli',
+    description: '...',
+    interruptHandler: MyHandler(), // Register the handler
+    commands: [...],
+  );
+
+  app.run(args);
+}
+```
+
+You can also use the `Signals` utility class to manually identify signals:
+
+```dart
+if (Signals.isSigInt(signal)) {
+  // Handle SIGINT
+}
+```
+
 ## API Overview
 
 ### Commands
@@ -158,6 +204,10 @@ final app = CardinalApp(
 ### Definitions
 - `stringArgument`, `intArgument`, `doubleArgument`: Methods to define positional arguments.
 - `flagOption`, `stringOption`, `intOption`, `doubleOption`: Methods to define named options.
+
+### Signals
+- `InterruptHandler`: Base class for handling OS signals.
+- `Signals`: Utility class for identifying process signals.
 
 ## Project Philosophy
 
