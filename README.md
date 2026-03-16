@@ -2,173 +2,168 @@
 
 # Cardinal
 
-<p>
-  <strong>A modern, declarative, zero-boilerplate CLI framework for Dart.</strong><br/>
-  Clean API. Strong DX. Powerful command architecture.
-</p>
+Cardinal is a modern, declarative, and type-safe CLI framework for Dart. It focuses on providing a clean developer experience by treating commands as first-class citizens and minimizing boilerplate code.
 
----
+Unlike traditional argument parsers that require manual setup for every flag and positional argument, Cardinal allows you to define your CLI structure declaratively. It handles the complexity of parsing, valiWdation, and help generation, letting you focus on the logic of your commands.
 
-## Overview
+## Key Features
 
-**Cardinal** is a modern and declarative framework for building Command Line Interfaces in Dart.  
-Its focus is developer experience, clarity, and zero boilerplate.
+- **Declarative Command System**: Define commands and subcommands with a simple and expressive API.
+- **Type-Safe Arguments**: Support for string, integer, and double positional arguments with automatic validation.
+- **Flexible Options**: Define flags and valued options with support for abbreviations and aliases.
+- **Rich Execution Context**: Access parsed data through a powerful and easy-to-use context object.
+- **Zero Boilerplate**: Designed to keep your code clean and manageable even as your CLI grows.
 
-Unlike traditional argument parsers that focus on flags and parsing,
-Cardinal focuses on commands as first-class concepts.
+## Installation
 
-
-- **Commands**  
-- **Subcommands**
-- **Options** (typed, flags or value-based)
-- **Positional arguments** (named declaratively)
-- **Context-driven execution**
-
-All with a clean, expressive, and minimal API.
-
----
-
-## Features
-
-- Declarative command definitions  
-- Typed options: `string`, `int`, `bool` (flags)  
-- Named positional arguments  
-- Powerful execution context  
-- Zero-boilerplate command registration  
-- Clean folder structure for large CLIs  
-- Designed for extensibility (validators, custom types, future completions)
-
----
-
-## Installing
-
-Add to your `pubspec.yaml`:
+Add Cardinal to your `pubspec.yaml` file:
 
 ```yaml
 dependencies:
   cardinal: ^0.3.0
-
 ```
----
 
-## Quick Start
-### 1. Create your command
-``` dart
+Then run:
+
+```bash
+dart pub get
+```
+
+## Getting Started
+
+Building a CLI with Cardinal involves three main steps: defining commands, setting up the application, and running it.
+
+### 1. Define a Command
+
+Each command in Cardinal is a class that extends `CardinalCommand`.
+
+```dart
 import 'package:cardinal/cardinal.dart';
 
-class HelloCommand extends CardinalCommand {
-  HelloCommand()
-    : super(
-        name: 'hello',
-        description: 'Greets a user.',
-        arguments: [
-          stringArgument(
-            name: 'name',
-            help: 'Name of the user',
-            required: true,
-          ),
-        ],
-        options: [
-          flagOption(
-            name: 'upper',
-            abbr: 'u',
-            help: 'Print greeting in uppercase',
-          ),
-        ],
-      );
+class GreetCommand extends CardinalCommand {
+  GreetCommand()
+      : super(
+          name: 'greet',
+          description: 'Greets a person with an optional greeting.',
+          arguments: [
+            stringArgument(
+              name: 'name',
+              help: 'The name of the person to greet.',
+              required: true,
+            ),
+          ],
+          options: [
+            stringOption(
+              name: 'greeting',
+              abbr: 'g',
+              help: 'The greeting to use.',
+              defaultValue: 'Hello',
+            ),
+          ],
+        );
 
   @override
   Future<void> execute(CardinalContext context) async {
     final name = context.argument<String>('name')!;
-    final upper = context.flag('upper');
-
-    final message = 'Hello, $name';
-    print(upper ? message.toUpperCase() : message);
+    final greeting = context.option<String>('greeting')!;
+    print('$greeting, $name!');
   }
 }
 ```
 
-### 2. Create your CLI entrypoint
+### 2. Create the Application
 
-``` dart
+The `CardinalApp` class serves as the entry point for your CLI.
+
+```dart
 import 'package:cardinal/cardinal.dart';
-
-import 'commands/hello_command.dart';
+import 'commands/greet_command.dart';
 
 void main(List<String> args) {
   final app = CardinalApp(
     name: 'mycli',
-    description: 'A sample CLI using Cardinal.',
-    commands: [HelloCommand()],
+    description: 'A dedicated CLI application built with Cardinal.',
+    commands: [
+      GreetCommand(),
+    ],
   );
-  
+
   app.run(args);
 }
 ```
 
-## Example Usage
+### 3. Usage
 
-``` sh
-dart run main.dart hello Cardinal
-Hello, Cardinal
-
+```bash
+dart run bin/main.dart greet John --greeting Welcome
+# Output: Welcome, John!
 ```
 
-### With flags:
+## Advanced Concepts
 
-``` sh
-dart run main.dart hello Cardinal --upper
-HELLO, CARDINAL
+### Subcommands
 
+Cardinal supports nesting commands to create complex CLI structures similar to `git` or `docker`.
+
+```dart
+class MathCommand extends CardinalCommand {
+  MathCommand()
+      : super(
+          name: 'math',
+          description: 'Mathematical operations.',
+          subcommands: [
+            AddCommand(),
+            SubtractCommand(),
+          ],
+        );
+
+  @override
+  Future<void> execute(CardinalContext context) async {
+    // Logic for top-level command if no subcommand is provided.
+  }
+}
 ```
 
-### Help output
+### Type Validation
 
-``` sh
-dart run main.dart hello -h
+Cardinal automatically ensures that arguments and options match their defined types. For example, an `intArgument` will return an error message to the user if they provide a non-integer value.
 
-Greets a user.
+### Global Options
 
-Usage: hello <name>
--h, --help          Print this usage information.
--u, --[no-]upper    Print greeting in uppercase
+Options can be defined at the application level to be available across all commands.
 
-Run "mycli help" to see global options.
+```dart
+final app = CardinalApp(
+  name: 'mycli',
+  description: '...',
+  globalOptions: [
+    flagOption(
+      name: 'verbose',
+      abbr: 'v',
+      help: 'Enable verbose logging.',
+    ),
+  ],
+);
 ```
----
 
-## Why Cardinal?
+## API Overview
 
-Cardinal is not just an argument parser.
+### Commands
+- `CardinalCommand`: Base class for all commands.
+- `CardinalApp`: Main entry point class.
 
-It is a command-oriented framework that treats commands,
-subcommands, arguments, and options as first-class concepts.
+### Context
+- `CardinalContext`: Provides `argument<T>(name)`, `option<T>(name)`, and `flag(name)` methods.
 
-You design commands declaratively.
-Cardinal handles parsing, validation, and execution internally.
+### Definitions
+- `stringArgument`, `intArgument`, `doubleArgument`: Methods to define positional arguments.
+- `flagOption`, `stringOption`, `intOption`, `doubleOption`: Methods to define named options.
 
-The underlying parser is an implementation detail.
+## Project Philosophy
 
----
+Cardinal is guided by these core principles:
 
-## Philosophy
-
-Cardinal is built upon four principles:
-
-**1. Clarity first**
-
-Commands should look like definitions, not plumbing.
-
-**2. Declarative API**
-
-The CLI structure must be readable at a glance.
-
-**3. Zero boilerplate**
-
-You write commands, not parser code.
-
-**4. Strong DX**
-
-Consistency, predictability, and meaningful error messages.
-
----
+1. **Clarity**: Command definitions should be readable and serve as documentation for the CLI structure.
+2. **Predictability**: The behavior of the parser and validator should be intuitive for both developers and end-users.
+3. **Efficiency**: Reduce the time spent on CLI infrastructure and focus on the actual functionality.
+4. **Resilience**: Provide helpful error messages and robust parsing to ensure a smooth user experience.

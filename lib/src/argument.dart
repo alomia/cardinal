@@ -1,9 +1,18 @@
+/// Represents a positional argument in a CLI command.
 abstract class CardinalArgument<T> {
+  /// The name of the argument, used in help messages and for retrieval from context.
   final String name;
+
+  /// A help description for the argument.
   final String help;
+
+  /// Whether this argument is required to be provided by the user.
   final bool required;
+
+  /// The default value for the argument if it's not provided.
   final T? defaultValue;
 
+  /// Creates a new [CardinalArgument] instance.
   const CardinalArgument({
     required this.name,
     required this.help,
@@ -11,8 +20,12 @@ abstract class CardinalArgument<T> {
     this.defaultValue,
   });
 
+  /// Parses the raw string [value] into the expected type [T].
   T? parse(String? value);
 
+  /// Validates the raw string [raw] value.
+  ///
+  /// Returns an error message if validation fails, otherwise returns `null`.
   String? validate(String? raw) {
     if (required && (raw == null || raw.isEmpty)) {
       return 'Missing required argument <$name>';
@@ -68,6 +81,7 @@ class _DoubleArgument extends CardinalArgument<double> {
   }
 }
 
+/// Creates a string-typed positional argument.
 CardinalArgument<String> stringArgument({
   required String name,
   required String help,
@@ -82,6 +96,7 @@ CardinalArgument<String> stringArgument({
   );
 }
 
+/// Creates an integer-typed positional argument.
 CardinalArgument<int> intArgument({
   required String name,
   required String help,
@@ -96,6 +111,7 @@ CardinalArgument<int> intArgument({
   );
 }
 
+/// Creates a double-typed positional argument.
 CardinalArgument<double> doubleArgument({
   required String name,
   required String help,

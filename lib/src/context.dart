@@ -2,10 +2,24 @@ import 'package:args/args.dart';
 
 import 'argument.dart';
 
+/// Provides access to parsed arguments and options during command execution.
 abstract class CardinalContext {
+  /// Returns the value of a flag with the given [name].
+  ///
+  /// Returns `false` if the flag was not provided and has no default value.
   bool flag(String name);
+
+  /// Returns the value of an option with the given [name].
+  ///
+  /// Returns `null` if the option was not provided and has no default value.
   T? option<T>(String name);
+
+  /// Returns the value of a positional argument with the given [name].
+  ///
+  /// Returns `null` if the argument was not provided.
   T? argument<T>(String name);
+
+  /// Returns the list of all remaining unparsed arguments.
   List<String> get arguments;
 }
 
