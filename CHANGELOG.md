@@ -1,3 +1,16 @@
+## [0.5.0]
+
+### Added
+- OS Signal handling support via `InterruptHandler` and `Signals` utility.
+- Comprehensive Dart docstring documentation for all public APIs.
+- New `MathCommand` example in `example/` demonstrating subcommands and numeric types.
+- Detailed "Signal Handling" section in the documentation.
+
+### Changed
+- Major `README.md` overhaul for better clarity and professional tone.
+- Updated example application to showcase more advanced features.
+
+
 ## [0.4.0]
 
 ### Breaking Changes

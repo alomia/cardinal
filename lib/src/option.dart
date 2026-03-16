@@ -1,12 +1,20 @@
 import 'package:args/args.dart';
 
+/// Represents a named option or flag in a CLI command.
 abstract class CardinalOption {
+  /// The name of the option.
   final String name;
+
+  /// A help description for the option.
   final String help;
+
+  /// An optional single-character abbreviation for the option.
   final String? abbr;
 
+  /// Creates a new [CardinalOption] instance.
   CardinalOption({required this.name, required this.help, this.abbr});
 
+  /// Registers this option with the provided [ArgParser].
   void register(ArgParser parser);
 }
 
@@ -70,6 +78,7 @@ class _ValueOption<T> extends CardinalOption {
   }
 }
 
+/// Creates a boolean flag option.
 CardinalOption flagOption({
   required String name,
   required String help,
@@ -88,6 +97,7 @@ CardinalOption flagOption({
   );
 }
 
+/// Creates a string-valued option.
 CardinalOption stringOption({
   required String name,
   required String help,
@@ -110,6 +120,7 @@ CardinalOption stringOption({
   );
 }
 
+/// Creates an integer-valued option.
 CardinalOption intOption({
   required String name,
   required String help,
@@ -132,6 +143,7 @@ CardinalOption intOption({
   );
 }
 
+/// Creates a double-valued option.
 CardinalOption doubleOption({
   required String name,
   required String help,

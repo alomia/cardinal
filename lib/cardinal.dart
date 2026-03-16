@@ -12,3 +12,6 @@ export 'src/command.dart';
 // definition
 export 'src/argument.dart';
 export 'src/option.dart';
+
+// signals
+export 'src/signal.dart';
